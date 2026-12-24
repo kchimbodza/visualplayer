@@ -114,7 +114,32 @@ HANDOFF
     fi
 fi
 
+# Pick a graphics card with room to work in. mpv prefers the NVIDIA card,
+# but when something else has filled its memory (a local AI model, a game),
+# mpv can't store its picture or controls there, and the window flickers or
+# loses parts of the picture. If less than 2 GB is free, use the other
+# graphics chip, when there is one. This comes before the settings files
+# below, so a vulkan-device line in personal settings still wins.
+graphics_card=""
+if command -v nvidia-smi >/dev/null 2>&1; then
+    free_memory=$(nvidia-smi --query-gpu=memory.free \
+        --format=csv,noheader,nounits 2>/dev/null | sort -rn | head -n 1) || free_memory=""
+    case "$free_memory" in
+        "" | *[!0-9]*) ;;
+        *)
+            if [ "$free_memory" -lt 2048 ]; then
+                # Lines look like:  'AMD Radeon 880M Graphics' (GPU 1, ...)
+                # llvmpipe is the CPU pretending to be a graphics card.
+                graphics_card=$(mpv --no-config --vulkan-device=help 2>/dev/null \
+                    | sed -n "s/^  '\(.*\)' (GPU .*/\1/p" \
+                    | grep -viE 'nvidia|llvmpipe' | head -n 1) || graphics_card=""
+            fi
+            ;;
+    esac
+fi
+
 exec mpv \
+    ${graphics_card:+"--vulkan-device=$graphics_card"} \
     --input-ipc-server="$socket" \
     --log-file="$log_folder/last.log" \
     --idle=once \
