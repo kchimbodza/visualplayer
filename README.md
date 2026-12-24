@@ -4,7 +4,7 @@
 
 A Linux media player built on [mpv](https://mpv.io), designed for HDR video, lossless and Dolby Atmos audio, and always showing you exactly how your media is being played.
 
-> **Status:** early development, version 0.6.13. It builds and installs as a local package on both test machines (RPM on Nobara, PKGBUILD on Omarchy). No published package yet; AUR and COPR are planned.
+> **Status:** early development, version 0.6.14. It builds and installs as a local package on both test machines (RPM on Nobara, PKGBUILD on Omarchy). The RPM is on the [Releases page](https://github.com/kchimbodza/visualplayer/releases); AUR and COPR are planned.
 
 ## What it does
 
